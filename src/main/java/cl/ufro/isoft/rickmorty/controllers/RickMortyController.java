@@ -1,5 +1,7 @@
 package cl.ufro.isoft.rickmorty.controllers;
 
+import cl.ufro.isoft.rickmorty.models.RickMortyDtos.EpisodeSeasonResponse;
+import java.util.List;
 import cl.ufro.isoft.rickmorty.models.RickMortyDtos.SpeciesDominanceResponse;
 import cl.ufro.isoft.rickmorty.services.RickMortyService;
 import org.springframework.http.ResponseEntity;
@@ -22,5 +24,11 @@ public class RickMortyController {
     public ResponseEntity<SpeciesDominanceResponse> obtenerDominaciaDeEspecies(@PathVariable String species) {
         SpeciesDominanceResponse resultado = rickMortyService.obtenerDominanciaDeEspecies(species);
         return ResponseEntity.ok(resultado);
+    }
+
+    @GetMapping("/episodes/season/{season}")
+    public ResponseEntity<List<EpisodeSeasonResponse>> obtenerEpisodiosPorTemporada(@PathVariable int season) {
+        List<EpisodeSeasonResponse> episodios = rickMortyService.obtenerEpisodiosPorTemporada(season);
+        return ResponseEntity.ok(episodios);
     }
 }
