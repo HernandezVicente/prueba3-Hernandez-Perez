@@ -52,5 +52,17 @@ public class RickMortyDtos {
     public record ApiInfo(int count, int pages, String next, String prev) {}
     public record ApiCharacter(int id, String name, List<String> episode) {}
     public record ApiCharacterPageResponse(ApiInfo info, List<ApiCharacter> results) {}
+    public record ApiEpisode(
+            int id,
+            String name,
+            String air_date,
+            String episode,
+            List<String> characters
+    ) {}
+
+    public record ApiEpisodePageResponse(
+            ApiInfo info,
+            List<ApiEpisode> results
+    ) {}
 }
 
