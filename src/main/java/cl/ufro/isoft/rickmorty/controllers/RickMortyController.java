@@ -1,12 +1,12 @@
 package cl.ufro.isoft.rickmorty.controllers;
 
+import cl.ufro.isoft.rickmorty.models.RickMortyDtos;
 import cl.ufro.isoft.rickmorty.services.RickMortyService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -17,12 +17,12 @@ public class RickMortyController {
     public RickMortyController(RickMortyService rickMortyService) {
         this.rickMortyService = rickMortyService;
     }
-    // Desafío 3: GET /locations/{id}/census
-    @GetMapping("/locations/{id}/census")
-    public ResponseEntity<?> getLocationCensus(@PathVariable int id) {
-        return rickMortyService.getLocationCensus(id)
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(Map.of("error", "Ubicación '" + id + "' no encontrada")));
+
+    // Desafío 1: GET /characters/lost
+    @GetMapping("/characters/lost")
+    public List<RickMortyDtos.LostCharacterResponse> getLostCharacters() {
+        return rickMortyService.getLostCharacters();
     }
 }
+
+
