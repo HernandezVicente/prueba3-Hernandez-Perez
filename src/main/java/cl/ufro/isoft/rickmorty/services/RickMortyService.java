@@ -1,5 +1,14 @@
 package cl.ufro.isoft.rickmorty.services;
 
+import cl.ufro.isoft.rickmorty.models.RickMortyDtos.ApiCharacter;
+import cl.ufro.isoft.rickmorty.models.RickMortyDtos.ApiCharacterPageResponse;
+import cl.ufro.isoft.rickmorty.models.RickMortyDtos.FrequentCharacter;
+import cl.ufro.isoft.rickmorty.models.RickMortyDtos.SpeciesDominanceResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.server.ResponseStatusException;
 import cl.ufro.isoft.rickmorty.models.RickMortyDtos;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
@@ -21,6 +30,7 @@ import java.util.*;
 @Service
 public class RickMortyService {
 
+    private final RestClient restClient;
     private final RestTemplate restTemplate = new RestTemplate();
     private final String BASE_URL = "https://rickandmortyapi.com/api";
 
@@ -109,59 +119,63 @@ public class RickMortyService {
             String type = (String) location.get("type");
             String dimension = (String) location.get("dimension");
 
-            List<String> residentsUrls = (List<String>) location.get("residents");
-            int totalResidents = residentsUrls != null ? residentsUrls.size() : 0;
+    public RickMortyService() {
+        this.restClient = RestClient.create();
+    }
 
-            int alive = 0;
-            int dead = 0;
-            int unknown = 0;
+    public SpeciesDominanceResponse obtenerDominanciaDeEspecies(String species) {
+        String url = "https://rickandmortyapi.com/api/character/?species=" + species;
+        int totalPersonajes = 0;
+        FrequentCharacter masFrecuente = null;
 
-            if (residentsUrls != null && !residentsUrls.isEmpty()) {
-                // Extrae los IDs de las URLs de residentes
-                List<String> residentIds = new ArrayList<>();
-                for (String resUrl : residentsUrls) {
-                    String cleanUrl = resUrl.endsWith("/") ? resUrl.substring(0, resUrl.length() - 1) : resUrl;
-                    String resId = cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
-                    residentIds.add(resId);
+        try {
+            while (url != null) {
+                ApiCharacterPageResponse response = restClient.get()
+                        .uri(url)
+                        .retrieve()
+                        .body(ApiCharacterPageResponse.class);
+
+                if (response == null || response.results() == null) {
+                    break;
                 }
 
-                String joinedIds = String.join(",", residentIds);
-
-                // La API puede devolver un Objeto (si es 1 solo) o una Lista (si son varios)
-                Object batchResponse = restTemplate.getForObject(BASE_URL + "/character/" + joinedIds, Object.class);
-
-                // CORRECCIÓN 1: Definir la lista con su genérico correcto
-                List<Map<String, Object>> residentCharacters = new ArrayList<>();
-
-                if (batchResponse instanceof List) {
-                    // CORRECCIÓN 2: Castear explícitamente a List<Map<String, Object>>
-                    residentCharacters = (List<Map<String, Object>>) batchResponse;
-                } else if (batchResponse instanceof Map) {
-                    // Cuando hay solo 1 residente, la API devuelve un objeto
-                    residentCharacters.add((Map<String, Object>) batchResponse);
+                // El total general de la especie viene en info.count
+                if (totalPersonajes == 0) {
+                    totalPersonajes = response.info().count();
                 }
 
-                // CORRECCIÓN 3: Iterar sobre el mapa ya tipado
-                for (Map<String, Object> resChar : residentCharacters) {
-                    String status = String.valueOf(resChar.get("status"));
-                    if ("Alive".equalsIgnoreCase(status)) {
-                        alive++;
-                    } else if ("Dead".equalsIgnoreCase(status)) {
-                        dead++;
-                    } else {
-                        unknown++;
+                for (ApiCharacter character : response.results()) {
+                    int numEpisodios = character.episode() != null ? character.episode().size() : 0;
+
+                    // Mayor cantidad de episodios; en caso de empate, gana el de menor ID
+                    if (masFrecuente == null
+                            || numEpisodios > masFrecuente.episodios()
+                            || (numEpisodios == masFrecuente.episodios() && character.id() < masFrecuente.id())) {
+                        masFrecuente = new FrequentCharacter(
+                                character.id(),
+                                character.name(),
+                                numEpisodios
+                        );
                     }
                 }
-            }
 
-            RickMortyDtos.ResidentStatusCount statusCount = new RickMortyDtos.ResidentStatusCount(alive, dead, unknown);
-            return Optional.of(new RickMortyDtos.LocationCensusResponse(
-                    locId, name, type, dimension, totalResidents, statusCount
-            ));
+                // Avanza a la siguiente página hasta que sea null
+                url = response.info().next();
+            }
         } catch (HttpClientErrorException.NotFound e) {
-            return Optional.empty();
-        } catch (Exception e) {
-            return Optional.empty();
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "No se encontraron personajes de la especie: " + species
+            );
         }
+
+        // Formatea el nombre de la especie (ej: "human" -> "Human")
+        String especieFormateada = species.substring(0, 1).toUpperCase() + species.substring(1).toLowerCase();
+
+        return new SpeciesDominanceResponse(
+                especieFormateada,
+                totalPersonajes,
+                masFrecuente
+        );
     }
 }

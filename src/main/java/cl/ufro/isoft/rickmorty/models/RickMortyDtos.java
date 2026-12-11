@@ -1,5 +1,4 @@
 package cl.ufro.isoft.rickmorty.models;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class RickMortyDtos {
@@ -48,5 +47,9 @@ public class RickMortyDtos {
             String fecha_emision,
             int total_personajes
     ) {}
+
+    public record ApiInfo(int count, int pages, String next, String prev) {}
+    public record ApiCharacter(int id, String name, List<String> episode) {}
+    public record ApiCharacterPageResponse(ApiInfo info, List<ApiCharacter> results) {}
 }
 
