@@ -1,7 +1,6 @@
 package cl.ufro.isoft.rickmorty.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.util.List;
 
 public class RickMortyDtos {
     // Desafío 1: GET /characters/lost
@@ -50,3 +49,4 @@ public class RickMortyDtos {
             int total_personajes
     ) {}
 }
+
