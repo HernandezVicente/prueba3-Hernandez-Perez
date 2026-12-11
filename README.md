@@ -23,7 +23,7 @@ Incluye:
 
 Complete esta tabla antes de comenzar:
 
-| Integrante | Usuario GitHub | Desafíos |
-|------------|----------------|----------|
-|            |                | 1 y 3    |
-|            |                | 2 y 4    |
+| Integrante        | Usuario GitHub   | Desafíos |
+|-------------------|------------------|----------|
+| Rocío Pérez       | Roci2888         | 1 y 3    |
+| Vicente Hernández | HernandezVicente | 2 y 4    |
